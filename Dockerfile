@@ -1,40 +1,21 @@
-# Multi-stage build for optimized production image
+# syntax=docker/dockerfile:1
 
-# Build stage
-FROM node:18-alpine AS builder
-
+FROM node:24-alpine AS build
 WORKDIR /app
-
-# Install all dependencies (including devDependencies for TypeScript)
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
+COPY tsconfig.json tsconfig.build.json ./
+COPY src ./src
+RUN npm run build
 
-# Copy source code
-COPY . .
-
-# Build the application
-RUN npm run build:prod
-
-# Production stage
-FROM node:18-alpine AS production
-
+FROM node:24-alpine
+ENV NODE_ENV=production \
+    DATA_DIR=/app/data
 WORKDIR /app
-
-# Install only production dependencies
-COPY package*.json ./
-RUN npm ci --only=production && npm cache clean --force
-
-# Copy built application from builder stage
-COPY --from=builder /app/dist ./dist
-
-# Create data directory with proper permissions
-RUN mkdir -p /app/data && chown -R node:node /app/data
-
-# Switch to non-root user
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=build /app/dist ./dist
+RUN mkdir -p /app/data && chown node:node /app/data
 USER node
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "console.log('healthy')" || exit 1
-
-CMD ["npm", "start"]
+VOLUME ["/app/data"]
+CMD ["node", "dist/main.js"]

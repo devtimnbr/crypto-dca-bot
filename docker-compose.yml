@@ -1,16 +1,14 @@
-
 services:
   crypto-dca-bot:
-    build: .
+    image: ghcr.io/devtimnbr/crypto-dca-bot:latest
+    # Uncomment to build from source instead of pulling the published image:
+    # build: .
     init: true
     restart: unless-stopped
-    env_file:
-      - .env
-    environment:
-      - STATE_DIR=/app/data
+    env_file: .env
     volumes:
+      # Same volume name as v2.x, so existing order history is kept.
       - dca-bot-data:/app/data
 
 volumes:
   dca-bot-data:
-
