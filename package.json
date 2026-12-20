@@ -1,45 +1,65 @@
 {
   "name": "crypto-dca-bot",
-  "version": "2.0.0",
-  "description": "Advanced crypto DCA bot with modular architecture, improved error handling, and clean separation of concerns.",
+  "version": "3.0.0",
+  "description": "Self-hosted dollar-cost averaging bot for any CCXT-supported crypto exchange, with SQLite history and optional Telegram notifications.",
+  "type": "module",
   "main": "dist/main.js",
+  "bin": {
+    "crypto-dca-bot": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "test": "jest",
-    "build": "jest && tsc",
-    "build:prod": "tsc",
-    "start": "node dist/src/main.js"
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
   },
   "license": "MIT",
-  "dependencies": {
-    "@types/sqlite3": "^3.1.11",
-    "ccxt": "^3.0.47",
-    "dotenv": "^16.0.3",
-    "envalid": "^7.3.1",
-    "sqlite3": "^5.1.7",
-    "telegraf": "^4.12.2"
-  },
-  "devDependencies": {
-    "@types/jest": "^29.5.4",
-    "@types/node": "^18.15.11",
-    "jest": "^29.6.4",
-    "ts-jest": "^29.1.1",
-    "typescript": "^5.0.3"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devtimnbr/crypto-dca-bot.git"
   },
   "keywords": [
     "bitcoin",
     "btc",
     "cryptocurrency",
-    "crypto currency",
-    "coin",
     "dca",
     "dollar cost average",
+    "ccxt",
     "bot",
     "auto-invest",
-    "trade"
+    "telegram"
   ],
   "author": {
     "name": "Tim Neubauer",
     "email": "hello@timneubauer.dev",
     "url": "https://timneubauer.dev"
+  },
+  "dependencies": {
+    "ccxt": "^4.5.98",
+    "telegraf": "^4.16.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
